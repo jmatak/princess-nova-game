@@ -12,7 +12,10 @@ const girl = q => `${q}.webp`;
 // ---------- Battle display ----------
 function battleStart(C) {
   show(); $('hud').classList.add('on'); $('bossb').classList.remove('on'); $('combo').classList.remove('on'); $('say').classList.remove('on'); $('pf').className = G.hero === 'lira' ? 'lira' : ''; hud.k = '';
-  if (G.endless) toast(G.mod >= 0 ? DAILY[G.mod].n : 'Beskrajna noć', G.mod >= 0 ? 'Izdrži 3 minute' : 'Koliko dugo možeš sjajiti?', 2.8); else if (!G.ch && !save.points[1]) toast('Povuci prstom', 'Nova ide za tobom i sama napada', 4); else toast(C.title, C.goal.text, 2.6); hud(true);
+  const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0 || 'ontouchstart' in window || /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '');
+  const mh = $('moveHint'); if (mh) { mh.querySelector('b').textContent = touch ? 'Povuci prstom bilo gdje' : 'Koristi strelice ili WASD'; mh.classList.toggle('on', !!save.hints); }
+  const sub = G.endless ? (G.mod >= 0 ? 'Izdrži 3 minute' : 'Koliko dugo možeš sjajiti?') : { survive: 'Bježi od sjena i skupljaj zvjezdice', lanterns: 'Slijedi žutu strelicu i stani u krug', follow: 'Ostani u Iskrinom zlatnom krugu', mirrors: 'Slijedi žutu strelicu i priđi zrcalima' }[C.goal.type] || C.goal.text;
+  if (G.endless) toast(G.mod >= 0 ? DAILY[G.mod].n : 'Beskrajna noć', sub, 2.8); else toast(C.title, sub, 3.2); hud(true);
 }
 let toastT, sayT; function toast(a, b, s = 2) { const t = $('toast'); t.textContent = a; if (b) { const m = document.createElement('small'); m.textContent = b; t.append(m); } t.classList.remove('on'); void t.offsetWidth; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), s * 1000); }
 function say(who, s, sec = 3.5) { const q = $('say'), a = q.firstElementChild; a.dataset.w = who; a.innerHTML = BUST[who] ? '' : drawnBust(who, who === 'iskra' ? 'smirk' : 'sly'); q.lastElementChild.textContent = s; q.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => q.classList.remove('on'), sec * 1000); }
@@ -27,7 +30,9 @@ let hudT = 0; function hud(force) {
   if (G.boss) for (const i of $('bossb').querySelectorAll('i')) i.style.transform = sc(G.boss.hp / G.boss.max);
   const c = $('combo'); c.classList.toggle('on', G.combo > 4); if (G.combo > 4) { if (c.firstChild.textContent !== String(G.combo)) { c.firstChild.textContent = G.combo; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); } c.lastElementChild.style.transform = sc(G.comboT / 1.9); }
   const k = Object.entries(G.build.w).join(); if (hud.k !== k) { hud.k = k; $('pows').innerHTML = Object.keys(G.build.w).filter(q => P[q] || COMBO[q]).slice(0, 14).map((q, i, A) => icon(COMBO[q]?.ic || q, Math.min(23, Math.floor(($('hpw').clientWidth || 200) / A.length) - 3)).replace('class="ic"', COMBO[q] ? 'class="ic gold"' : 'class="ic"')).join(''); }
-  $('bBoom').style.setProperty('--p', G.charge); $('bBoom').classList.toggle('ready', G.charge >= 100); const l = w('teleport'); $('bTele').style.display = l ? '' : 'none'; if (l) { const p = G.cd.tele > 0 ? 100 - G.cd.tele / G.teleMax * 100 : 100; $('bTele').style.setProperty('--p', p); $('bTele').classList.toggle('ready', p >= 100); }
+  $('bBoom').style.setProperty('--p', G.charge); const bReady = G.charge >= 100; $('bBoom').classList.toggle('ready', bReady); if ($('bBoom').lastElementChild?.classList.contains('powtag')) $('bBoom').lastElementChild.textContent = bReady ? 'Dodirni!' : 'Nova';
+  const l = w('teleport'); $('bTele').style.display = l ? '' : 'none'; if (l) { const p = G.cd.tele > 0 ? 100 - G.cd.tele / G.teleMax * 100 : 100, tReady = p >= 100; $('bTele').style.setProperty('--p', p); $('bTele').classList.toggle('ready', tReady); if ($('bTele').lastElementChild?.classList.contains('powtag')) $('bTele').lastElementChild.textContent = tReady ? 'Skok!' : 'Skok'; }
+  if ($('moveHint')) $('moveHint').classList.toggle('on', !!(save.hints && state === 'play' && !G.moved && G.t < 10 && !G.cine));
 }
 const still = () => { input.id = null; input.x = input.y = 0; };
 
@@ -60,15 +65,17 @@ $('bChest').onclick = $('bLoot').onclick = () => {
 
 // ---------- Pause, defeat, victory ----------
 function pause() { if (state !== 'play' || G.cine > 0) return; state = 'pause'; still(); $('build').innerHTML = Object.keys(G.build.w).map(k => `<div>${icon(COMBO[k]?.ic || k, 50)}<span>${(COMBO[k] || P[k]).n}</span>${P[k] ? `<span class="pips">${'★'.repeat(w(k))}</span>` : ''}</div>`).join(''); labels(); show('pause'); }
-$('bPause').innerHTML = ui('pause', 24); $('bPause').onclick = pause; $('bRes').onclick = () => { show(); state = 'play'; }; $('bQuit').onclick = $('bHome').onclick = () => go(home);
+$('bPause').innerHTML = ui('pause', 24); $('bPause').onclick = pause; $('bRes').onclick = () => { show(); state = 'play'; }; $('bPauseHelp').onclick = () => helpPage(() => { show('pause'); state = 'pause'; }); $('bQuit').onclick = $('bHome').onclick = () => go(home);
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); store(); if (AC) AC.suspend().catch(() => { }); } else wake(); });
 function lose() {
   state = 'over'; G.hp = 0; still(); G.cine = 0; const o = $('over'), h = o.querySelector('h2'), p = o.querySelector('p');
   if (G.endless) { const daily = G.mod >= 0, rec = !daily && G.t > save.best; if (rec) save.best = G.t; let x = ''; if (daily) { save.dayBest = Math.max(save.dayBest, G.t); if (G.t >= 180 && save.day !== today()) { save.day = today(); save.stars += 150; x = ' Izazov dana je završen: +150 zvijezda!'; } } h.textContent = x ? 'Izazov završen!' : rec ? 'Novi rekord!' : 'Noć te sustigla'; p.textContent = `Sjajila si ${mmss(G.t)}, rastjerala ${G.kills} sjena i skupila ${Math.floor(G.earned)} zvijezda.${x}`; }
   else { fails = Math.min(5, fails + 1); h.textContent = 'I zvijezde trepnu'; p.textContent = `Iskra: „Hajde, ustaj. Dajem ti malo svoje svjetlosti.“ (+${fails * 10} % snage)`; }
+  if ($('bEasy')) $('bEasy').hidden = G.endless || save.diff === 0;
   store(); setTimeout(() => { if (state === 'over') show('over'); }, QUICK() ? 0 : 700); cheer();
 }
 $('bRetry').onclick = () => go(() => begin(G.o));
+if ($('bEasy')) $('bEasy').onclick = () => { save.diff = 0; store(); go(() => begin(G.o)); };
 function win() {
   const i = G.ch, C = CHAPTERS[i], b = G.build, read = (G.read || []).map(p => ['page', p]), old = save.crowns[i] || 0, half = G.hp >= G.stats.hp / 2, ok = G.best >= C.combo, now = 1 | (half ? 2 : 0) | (ok ? 4 : 0), fresh_ = [1, 2, 4].filter(q => now & q && !(old & q)).length; state = 'result'; fails = 0; save.crowns[i] = old | now; save.stars += fresh_ * 40;
   if (i < 4) { save.points[i + 1] = b; save.points.length = i + 2; save.at = i + 1; } store(); sfx('level'); tune = { k: C.theme, lv: 0 };
@@ -159,14 +166,38 @@ function ending(k) {
 // ---------- Menus ----------
 function home() { state = 'menu'; G = null; scene.on = false; $('hud').classList.remove('on'); tune = { k: 'akademija', lv: 0 }; menu(); show('title'); cheer(); }
 const lit = () => save.sky.reduce((a, b) => a + b, 0), nextSky = c => [0, 1, 2, 3, 4].find(i => !sky(c, i));
+const iskraMini = (id = 'im') => drawnBust('iskra', 'joy').replace(/id="i([gh])"/g, `id="${id}$1"`).replace(/url\(#i([gh])\)/g, `url(#${id}$1)`);
 function menu() {
   const n = save.points.length, can = [0, 1, 2, 3].some(c => nextSky(c) !== undefined && coins() >= SKYCOST[nextSky(c)]); $('bPlay').children[0].textContent = n ? 'Nastavi priču' : 'Započni priču'; $('bPlay').children[1].textContent = n ? `${Math.min(save.at, 4) + 1}. ${CHAPTERS[Math.min(save.at, 4)].title}` : ''; document.querySelector('#title .coins').textContent = coins();
   const T = (id, ic, t, off, dot) => { $(id).innerHTML = ui(off ? 'lock' : ic, 28) + `<span>${t}</span>` + (dot ? '<em>!</em>' : ''); $(id).disabled = !!off; }; T('bChap', 'map', 'Poglavlja', !n); T('bSky', 'sky', 'Karta neba', 0, can); T('bNight', 'night', 'Beskrajna noć', n < 2); T('bCape', 'cape', 'Plaštevi'); T('bDiary', 'book', (known() ? 'Lirin' : 'Tajni') + ' dnevnik', !n); T('bAch', 'cup', 'Postignuća'); labels();
+  const tb = $('tipBar'); if (tb) {
+    tb.hidden = !save.hints;
+    if (save.hints) {
+      const msg = !n ? '<b>Iskra:</b> Dodirni veliki ružičasti gumb za početak priče!'
+        : can ? '<b>Iskra:</b> Imaš dovoljno zvijezda! Otvori <b>Kartu neba</b> da Nova ojača.'
+        : n < 5 ? `<b>Iskra:</b> Spremna za ${Math.min(save.at, 4) + 1}. poglavlje? Ili odaberi novi plašt!`
+        : '<b>Iskra:</b> Probaj <b>Beskrajnu noć</b> ili sakupi sve stranice dnevnika!';
+      tb.innerHTML = `<span class="ico">${iskraMini('tb')}</span><span>${msg}</span><em>Upute</em>`;
+    }
+  }
 }
-function labels() { for (const b of document.querySelectorAll('.tMus')) b.textContent = 'Glazba: ' + (save.music ? 'da' : 'ne'); for (const b of document.querySelectorAll('.tSfx')) b.textContent = 'Zvukovi: ' + (save.sound ? 'da' : 'ne'); }
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.matches('.tMus')) save.music = !save.music; else if (b?.matches('.tSfx')) save.sound = !save.sound; else { if (b && b.closest('#title,#info,.veil')) sfx('tap'); return; } store(); wake(); volumes(); labels(); });
+function labels() { document.body.classList.toggle('nohints', !save.hints); for (const b of document.querySelectorAll('.tMus')) b.textContent = 'Glazba: ' + (save.music ? 'da' : 'ne'); for (const b of document.querySelectorAll('.tSfx')) b.textContent = 'Zvukovi: ' + (save.sound ? 'da' : 'ne'); for (const b of document.querySelectorAll('.tHint')) b.textContent = 'Savjeti u igri: ' + (save.hints ? 'da' : 'ne'); }
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b?.matches('.tMus')) save.music = !save.music; else if (b?.matches('.tSfx')) save.sound = !save.sound; else if (b?.matches('.tHint')) { save.hints = !save.hints; if (state === 'menu' && $('title').classList.contains('on')) menu(); } else { if (b && b.closest('#title,#info,.veil')) sfx('tap'); return; } store(); wake(); volumes(); labels(); });
 function page(title, html, back = home) { state = 'menu'; $('info').className = 'scr sheet'; $('info').style.backgroundImage = ''; $('info').innerHTML = `<header><button id="bBack" class="round" aria-label="Natrag">${ui('back', 24)}</button><h2>${title}</h2><span class="coins">${coins()}</span></header><main>${html}</main>`; $('bBack').onclick = () => go(back); show('info'); }
-$('bSet').innerHTML = ui('gear', 26); $('bPlay').onclick = () => { if (!save.points.length) { save.points = [fresh()]; save.at = 0; save.v = []; store(); } go(() => chapter(Math.min(save.at, 4))); };
+$('bHelp').innerHTML = ui('help', 24); $('bSet').innerHTML = ui('gear', 24); $('bPlay').onclick = () => { if (!save.points.length) { save.points = [fresh()]; save.at = 0; save.v = []; store(); } go(() => chapter(Math.min(save.at, 4))); };
+function helpPage(back = home) {
+  page('Kako se igra?', `<div class="guide">
+    <div class="guide-row"><div class="g-ic">${iskraMini('gd')}</div><div><b>1. Kretanje i čarolija</b><p>Povuci prstom bilo gdje po ekranu (na računalu strelice ili WASD). Nova sama cilja i baca čaroliju na sjene!</p></div></div>
+    <div class="guide-row"><div class="g-ic">${icon('star', 42)}</div><div><b>2. Zvjezdice, moći i srca</b><p>Skupljaj sjajne zvjezdice koje ispadaju iz sjena. Kad se gornja žuta traka napuni, odaberi novu moć. Crvena srca vraćaju život!</p></div></div>
+    <div class="guide-row"><div class="g-ic">${icon('boom', 42)}</div><div><b>3. Veliki gumb: Nova Explosion</b><p>Kad veliki krug dolje desno zasvijetli i napiše <b>Dodirni!</b>, pritisni ga za ogromnu zvjezdanu eksploziju!</p></div></div>
+    <div class="guide-row"><div class="g-ic">${ui('map', 30)}</div><div><b>4. Što znače strelice na rubu?</b><p>Kad je cilj izvan ekrana, prati obojenu strelicu:</p><div class="legend"><span class="leg" style="color:#ffe08a"><u></u>Cilj poglavlja</span><span class="leg" style="color:#ffd873"><u></u>Škrinja s blagom</span><span class="leg" style="color:#7fe4ff"><u></u>Tajni dnevnik</span><span class="leg" style="color:#ff7a9a"><u></u>Veliki šef</span></div></div></div>
+    <div class="guide-row"><div class="g-ic">${ui('book', 30)}</div><div><b>5. Priča i Karta neba</b><p>U priči dodirni ekran za sljedeću rečenicu. Između poglavlja otvori <b>Kartu neba</b> i potroši zvijezde da Nova zauvijek postane jača!</p></div></div>
+  </div>
+  <div class="panel"><b>Težina (preporuka za mlađe: Lagana)</b><div class="seg">${['Lagana', 'Normalna', 'Teška'].map((t, i) => `<button data-d="${i}" class="${save.diff === i ? 'sel' : ''}">${t}</button>`).join('')}</div><button class="btn small tHint"></button></div>`, back);
+  labels();
+  $('info').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; store(); helpPage(back); });
+}
+$('bHelp').onclick = $('tipBar').onclick = () => go(() => helpPage());
 
 $('bChap').onclick = () => go(() => { page('Poglavlja', CHAPTERS.map((c, i) => { const on = i < save.points.length; return `<button class="chap" data-c="${i}" style="background-image:url(bg-${c.theme}.jpg)" ${on ? '' : 'disabled'}>${on ? `<span class="crs">${crowns(save.crowns[i] || 0)}</span>` : ui('lock', 26)}<b>${i + 1}. ${on ? c.title : 'Još zaključano'}</b>${on ? `<small>Niz za treću krunu: ${c.combo} sjena</small>` : ''}</button>`; }).join('')); $('info').querySelectorAll('[data-c]').forEach(b => b.onclick = () => go(() => chapter(+b.dataset.c))); });
 
@@ -194,8 +225,8 @@ $('bAch').onclick = () => go(() => page('Postignuća', ACHV.map(([id, n, d, m, f
 function cheer() { const L = ACHV.filter(([id, , , m, f]) => !save.ach.includes(id) && (f(save) || 0) >= m); if (!L.length) return; for (const a of L) { save.ach.push(a[0]); save.stars += 50; } store(); if (state === 'menu') menu(); const t = document.createElement('div'); t.className = 'achv'; t.style.cssText = 'position:fixed;z-index:8;pointer-events:none;left:50%;top:14px;transform:translateX(-50%);width:min(360px,92vw);padding:12px 16px;border-radius:18px;background:linear-gradient(#ffe89a,#ffb84a);color:#4a1a04;font-weight:900;text-align:center;box-shadow:0 10px 30px #0009;animation:inn .4s'; t.textContent = `Postignuće: ${L.map(a => a[1]).join(', ')}  (+${L.length * 50} ★)`; document.body.append(t); setTimeout(() => t.remove(), 3400); }
 $('bSet').onclick = () => go(setPage); function setPage() {
   const inst = installMode() ? `<div class="panel"><b>Aplikacija na uređaju</b><p>Dodaj Princess Novu na početni zaslon za igru preko cijelog zaslona i bez interneta.</p><button id="bInstallSet" class="btn install">${ui('install', 20)}<span>Instaliraj aplikaciju</span></button></div>` : '';
-  page('Postavke', `<div class="panel"><b>Težina</b><div class="seg">${['Lagana', 'Normalna', 'Teška'].map((t, i) => `<button data-d="${i}" class="${save.diff === i ? 'sel' : ''}">${t}</button>`).join('')}</div></div><div class="panel"><b>Zvuk</b><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div></div>${inst}<div class="panel"><b>Nova priča ispočetka</b><p>Krune, zvijezde, plaštevi i krajevi ostaju. Dnevnik i odgovori kreću od nule.</p><button id="bNew" class="btn">Kreni ispočetka</button></div><div class="panel"><b>Upravljanje</b><p>Mobitel: povuci prstom bilo gdje.<br>Računalo: strelice ili WASD, razmaknica za Nova Explosion, Shift za teleportaciju.</p></div>`); labels();
-  $('info').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; store(); setPage(); }); let sure = 0; $('bNew').onclick = () => { if (!sure++) { $('bNew').textContent = 'Sigurno? Dodirni još jednom'; return; } save.points = [fresh()]; save.v = []; save.pages = []; save.at = 0; store(); go(() => chapter(0)); }; if ($('bInstallSet')) $('bInstallSet').onclick = doInstall;
+  page('Postavke', `<div class="panel"><b>Težina</b><div class="seg">${['Lagana', 'Normalna', 'Teška'].map((t, i) => `<button data-d="${i}" class="${save.diff === i ? 'sel' : ''}">${t}</button>`).join('')}</div></div><div class="panel"><b>Zvuk i savjeti</b><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div><button class="btn small tHint"></button><button id="bSetHelp" class="btn small">Kako se igra?</button></div>${inst}<div class="panel"><b>Nova priča ispočetka</b><p>Krune, zvijezde, plaštevi i krajevi ostaju. Dnevnik i odgovori kreću od nule.</p><button id="bNew" class="btn">Kreni ispočetka</button></div><div class="panel"><b>Upravljanje</b><p>Mobitel: povuci prstom bilo gdje.<br>Računalo: strelice ili WASD, razmaknica za Nova Explosion, Shift za teleportaciju.</p></div>`); labels();
+  $('info').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; store(); setPage(); }); let sure = 0; $('bNew').onclick = () => { if (!sure++) { $('bNew').textContent = 'Sigurno? Dodirni još jednom'; return; } save.points = [fresh()]; save.v = []; save.pages = []; save.at = 0; store(); go(() => chapter(0)); }; if ($('bInstallSet')) $('bInstallSet').onclick = doInstall; if ($('bSetHelp')) $('bSetHelp').onclick = () => go(() => helpPage(setPage));
 }
 
 // ---------- PWA install & offline service worker ----------
@@ -254,7 +285,7 @@ $('bBoom').addEventListener('pointerdown', e => { e.preventDefault(); boom(); })
 const MAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
 addEventListener('keydown', e => { wake(); if (e.key === 'Escape' && $('install') && !$('install').hidden) { e.preventDefault(); closeInstallModal(); return; } const k = MAP[e.key], ok = e.key === 'Enter' || e.key === ' '; if (k) { input.keys[k] = 1; if (state === 'play') e.preventDefault(); } if (state === 'story' && ok && !scene.asking && !e.repeat) { e.preventDefault(); advance(); } else if (state === 'story' && scene.asking && '12'.includes(e.key)) $('opts').children[+e.key - 1]?.click(); else if (state === 'play') { if (e.key === ' ') { e.preventDefault(); boom(); } if (e.key === 'Shift') teleport(); if (e.key === 'Escape' || e.key === 'p') pause(); } else if (state === 'pause' && e.key === 'Escape') $('bRes').click(); else if (state === 'level' && '1234'.includes(e.key)) $('cards').children[+e.key - 1]?.click(); else if (state === 'chest' && ok && !e.repeat) { e.preventDefault(); $('bLoot').click(); } });
 addEventListener('keyup', e => { const k = MAP[e.key]; if (k) input.keys[k] = 0; }); addEventListener('blur', () => { input.keys = {}; }); addEventListener('pointerdown', wake, true); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size);
-$('bBoom').innerHTML = icon('boom', 76); $('bTele').innerHTML = icon('teleport', 54);
+$('bBoom').innerHTML = icon('boom', 76) + '<small class="powtag">Nova</small>'; $('bTele').innerHTML = icon('teleport', 54) + '<small class="powtag">Skok</small>';
 
 // ---------- Main loop ----------
 let prev = 0; function frame(ms) {

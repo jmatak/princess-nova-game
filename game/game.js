@@ -6,7 +6,7 @@ const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 // ---------- Saved progress (this device only) ----------
 const KEY = 'princess-nova-1';
 const fresh = () => ({ w: { star: 1 }, lv: 1, xp: 0, bonus: { hp: 0, dmg: 0, spd: 0, cd: 0, mag: 0 } });
-let save = { points: [], v: [], pages: [], ends: [], best: 0, stars: 0, capes: ['ljubicasta'], cape: 'ljubicasta', diff: 1, sound: true, music: true, at: 0, hero: 'nova', crowns: [0, 0, 0, 0, 0], sky: Array(20).fill(0), ach: [], tot: { kills: 0, boss: 0, chest: 0, combo: 0 }, day: '', dayBest: 0 };
+let save = { points: [], v: [], pages: [], ends: [], best: 0, stars: 0, capes: ['ljubicasta'], cape: 'ljubicasta', diff: 1, sound: true, music: true, hints: true, at: 0, hero: 'nova', crowns: [0, 0, 0, 0, 0], sky: Array(20).fill(0), ach: [], tot: { kills: 0, boss: 0, chest: 0, combo: 0 }, day: '', dayBest: 0 };
 const load = o => { if (o && typeof o === 'object') save = { ...save, ...o, tot: { ...save.tot, ...(o.tot || {}) } }; };
 try { load(JSON.parse(localStorage.getItem(KEY))); } catch (e) { }
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { } };
@@ -63,7 +63,7 @@ let G = null, state = 'menu', fails = 0;
 function begin(o) {
   const endless = !!o.endless, ch = endless ? o.th ?? Math.floor(rnd(5)) : o.ch, C = CHAPTERS[ch], b = endless ? fresh() : JSON.parse(JSON.stringify(o.build)), hero = endless ? save.hero : 'nova';
   if (hero === 'lira') b.w = { moon: 1 }; if (sky(0, 4)) b.w[hero === 'lira' ? 'moon' : 'star'] = Math.max(2, b.w[hero === 'lira' ? 'moon' : 'star'] || 0); if (sky(1, 4)) b.w.flight = Math.max(1, b.w.flight || 0);
-  G = { o, ch: endless ? 1 : ch, endless, mod: o.mod ?? -1, hero, t: 0, build: b, x: 0, y: 0, face: 1, mv: 0, aim: 0, inv: 1, foes: [], shots: [], bad: [], gems: [], fx: [], txt: [], trail: [], pages: [], areas: [], chests: [], meteors: [], theme: C.theme, spawn: 1, charge: 30, cd: { star: .3, moon: .6, trail: 0, tele: 0, meteor: 1.5, aurora: 0 }, sh: 0, shCd: 0, orb: 0, orbs: [], kills: 0, earned: 0, combo: 0, comboT: 0, best: 0, tier: 0, shake: 0, flash: 0, boss: null, phase: 'goal', goal: { ...C.goal, done: 0 }, roll: 1 + sky(3, 1), found: 0, bossN: 0, elite: 24, revive: sky(2, 4), assist: endless ? 0 : fails * .1, ts: 1, cine: 0, rig: makeRig(), cam: { x: 0, y: 0, z: 1.25 }, said: 0, barkT: 0, chain: 0 };
+  G = { o, ch: endless ? 1 : ch, endless, mod: o.mod ?? -1, hero, t: 0, build: b, x: 0, y: 0, face: 1, mv: 0, moved: 0, boomHinted: 0, aim: 0, inv: 1, foes: [], shots: [], bad: [], gems: [], fx: [], txt: [], trail: [], pages: [], areas: [], chests: [], meteors: [], theme: C.theme, spawn: 1, charge: 30, cd: { star: .3, moon: .6, trail: 0, tele: 0, meteor: 1.5, aurora: 0 }, sh: 0, shCd: 0, orb: 0, orbs: [], kills: 0, earned: 0, combo: 0, comboT: 0, best: 0, tier: 0, shake: 0, flash: 0, boss: null, phase: 'goal', goal: { ...C.goal, done: 0 }, roll: 1 + sky(3, 1), found: 0, bossN: 0, elite: 24, revive: sky(2, 4), assist: endless ? 0 : fails * .1, ts: 1, cine: 0, rig: makeRig(), cam: { x: 0, y: 0, z: 1.25 }, said: 0, barkT: 0, chain: 0 };
   G.stats = stats(); G.hp = G.stats.hp;
   if (!endless) {
     if (C.goal.type === 'lanterns') G.lamps = [0, 1, 2, 3].map(i => { const a = i * TAU / 4 + rnd(-.4, .4), d = 370 + i * 60; return { x: Math.cos(a) * d, y: Math.sin(a) * d, p: 0 }; });
@@ -168,7 +168,8 @@ function step(dt) {
   if (G.cine > 0) { G.cine -= dt; const b = G.boss; C.x = lerp(C.x, b.x, dt * 4); C.y = lerp(C.y, b.y, dt * 4); C.z = lerp(C.z, 1.4, dt * 3); b.t += dt; moveRig(G.rig, G.x, G.y + 14, dt, G.t); if (G.cine <= 0) G.inv = 1; for (const f of G.fx) f.t -= dt; G.fx = G.fx.filter(f => f.t > 0); for (const f of G.txt) f.t -= dt; G.txt = G.txt.filter(f => f.t > 0); return; }
   G.t += dt; const S = G.stats; G.inv -= dt;
   let kx = input.x, ky = input.y; const K = input.keys; if (K.l || K.r || K.u || K.d) { kx = (K.r ? 1 : 0) - (K.l ? 1 : 0); ky = (K.d ? 1 : 0) - (K.u ? 1 : 0); const n = Math.hypot(kx, ky) || 1; kx /= n; ky /= n; }
-  G.mv = Math.hypot(kx, ky); if (G.mv > .08) { G.x += kx * S.spd * dt; G.y += ky * S.spd * dt; G.aim = Math.atan2(ky, kx); if (Math.abs(kx) > .15) G.face = kx < 0 ? -1 : 1; } hold(); moveRig(G.rig, G.x, G.y + 14, dt, G.t);
+  G.mv = Math.hypot(kx, ky); if (G.mv > .08) { G.x += kx * S.spd * dt; G.y += ky * S.spd * dt; G.aim = Math.atan2(ky, kx); if (Math.abs(kx) > .15) G.face = kx < 0 ? -1 : 1; if (G.mv > .15) G.moved = 1; } hold(); moveRig(G.rig, G.x, G.y + 14, dt, G.t);
+  if (save.hints && !G.boomHinted && G.charge >= 100 && G.t > 4) { G.boomHinted = 1; say('iskra', 'Veliki gumb dolje desno svijetli! Dodirni ga za Nova Explosion!', 4.2); }
   C.x = lerp(C.x, G.x + kx * 16, Math.min(1, dt * 7)); C.y = lerp(C.y, G.y + ky * 16, Math.min(1, dt * 7)); C.z = lerp(C.z, G.boss ? .92 : 1, Math.min(1, dt * 2));
   G.hp = Math.min(S.hp, G.hp + S.regen * dt); if (G.combo && (G.comboT -= dt) <= 0) { G.combo = 0; G.tier = 0; }
   if (G.boss) { const b = G.boss; b.t += dt; b.hit -= dt; b.orb -= dt; bossAI(b, dt); if (dist(b, G) < b.r + 9) ouch(b.dmg); } else if (G.ring) G.ring = null;
@@ -293,8 +294,19 @@ function draw(now) {
   c.drawImage(vig, 0, 0, W, H); if (G.flash > 0) { c.globalAlpha = calm ? G.flash * .3 : G.flash; c.fillStyle = '#ffe8ff'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
   const low = G.hp < G.stats.hp * .3 ? .3 + Math.sin(now * 6) * .15 : 0, rd = Math.max(low, G.red || 0); if (rd > 0) { const v = c.createRadialGradient(W / 2, H / 2, Math.min(W, H) * .35, W / 2, H / 2, Math.hypot(W, H) * .55); v.addColorStop(0, 'rgba(255,30,90,0)'); v.addColorStop(1, `rgba(255,30,90,${rd})`); c.fillStyle = v; c.fillRect(0, 0, W, H); }
   if (G.cine > 0) return;
-  const arrow = (o, col) => { const x = sx(o.x), y = sy(o.y); if (x > 20 && x < W - 20 && y > 110 && y < H - 20) return; const a = Math.atan2(y - H / 2, x - W / 2), k = Math.min((W / 2 - 34) / Math.abs(Math.cos(a) || .001), (H / 2 - 140) / Math.abs(Math.sin(a) || .001)), b = 1 + Math.sin(now * 6) * .1; c.save(); c.translate(W / 2 + Math.cos(a) * k, H / 2 + Math.sin(a) * k); c.drawImage(glow(col), -30, -30, 60, 60); c.rotate(a); c.scale(b, b); c.fillStyle = col; c.strokeStyle = '#14052f'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); c.moveTo(17, 0); c.lineTo(-11, -13); c.lineTo(-4, 0); c.lineTo(-11, 13); c.closePath(); c.stroke(); c.fill(); c.restore(); }, close = L => L.sort((a, b) => dist(a, G) - dist(b, G))[0];
-  for (const p of G.pages) arrow(p, '#7fe4ff'); for (const p of G.chests) arrow(p, '#ffd873'); if (G.phase === 'goal') { const o = G.lamps ? close(G.lamps.filter(l => l.p < 1)) : G.light || close(G.foes.filter(e => e.k === 'zrcalo')); if (o) arrow(o, '#ffe08a'); } if (G.boss) arrow(G.boss, '#ff7a9a');
+  const arrow = (o, col, label) => {
+    const x = sx(o.x), y = sy(o.y); if (x > 20 && x < W - 20 && y > 110 && y < H - 20) return;
+    const a = Math.atan2(y - H / 2, x - W / 2), k = Math.min((W / 2 - 34) / Math.abs(Math.cos(a) || .001), (H / 2 - 140) / Math.abs(Math.sin(a) || .001)), b = 1 + Math.sin(now * 6) * .1;
+    const ax = W / 2 + Math.cos(a) * k, ay = H / 2 + Math.sin(a) * k;
+    c.save(); c.translate(ax, ay); c.drawImage(glow(col), -30, -30, 60, 60); c.rotate(a); c.scale(b, b); c.fillStyle = col; c.strokeStyle = '#14052f'; c.lineWidth = 4; c.lineJoin = 'round'; c.beginPath(); c.moveTo(17, 0); c.lineTo(-11, -13); c.lineTo(-4, 0); c.lineTo(-11, 13); c.closePath(); c.stroke(); c.fill(); c.restore();
+    if (label && save.hints) {
+      c.save(); c.font = '900 12px Nunito, sans-serif'; const tw = c.measureText(label).width + 14;
+      const lx = clamp(ax - Math.cos(a) * (tw / 2 + 22), tw / 2 + 8, W - tw / 2 - 8), ly = clamp(ay - Math.sin(a) * 32, 108, H - 24);
+      c.fillStyle = 'rgba(18,4,46,.9)'; c.strokeStyle = col; c.lineWidth = 1.6; c.beginPath(); c.roundRect(lx - tw / 2, ly - 11, tw, 22, 10); c.fill(); c.stroke();
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, lx, ly + .5); c.restore();
+    }
+  }, close = L => L.sort((a, b) => dist(a, G) - dist(b, G))[0];
+  for (const p of G.pages) arrow(p, '#7fe4ff', 'Sjećanje'); for (const p of G.chests) arrow(p, '#ffd873', 'Škrinja'); if (G.phase === 'goal') { const o = G.lamps ? close(G.lamps.filter(l => l.p < 1)) : G.light || close(G.foes.filter(e => e.k === 'zrcalo')); if (o) arrow(o, '#ffe08a', G.lamps ? 'Svjetiljka' : G.light ? 'Iskra' : 'Zrcalo'); } if (G.boss) arrow(G.boss, '#ff7a9a', 'Šef');
   if (input.id !== null && state === 'play') { c.globalAlpha = .5; c.strokeStyle = '#e8c8ff'; c.lineWidth = 3; c.beginPath(); c.arc(input.ox, input.oy, 46, 0, TAU); c.stroke(); c.globalAlpha = .85; c.drawImage(glow('#ff9af0'), input.ox + input.x * 46 - 34, input.oy + input.y * 46 - 34, 68, 68); ell(c, input.ox + input.x * 46, input.oy + input.y * 46, 17, 17, '#fff'); c.globalAlpha = 1; }
 }
 function foeDraw(c, e, now) {

@@ -239,7 +239,8 @@ const UI = {
   sky: '<path d="M4 17L9 6l5 8 6-9"/><circle cx="4" cy="17" r="2"/><circle cx="9" cy="6" r="2"/><circle cx="14" cy="14" r="2"/><circle cx="20" cy="5" r="2"/>', map: '<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/>', night: '<path d="M20 14A8.5 8.5 0 1 1 10 4a7 7 0 0 0 10 10z"/><path d="M17 3v4M15 5h4"/>',
   cape: '<path d="M8 4h8l5 16-5-2-4 3-4-3-5 2z"/><path d="M8 4q4 4 8 0"/>', book: '<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6"/>', cup: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 5H4q0 5 3.5 5.5M17 5h3q0 5-3.5 5.5M12 14v4M8 20h8"/>',
   gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>', back: '<path d="M15 5l-7 7 7 7"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', pause: '<path d="M9 6v12M15 6v12"/>', play: '<path d="M8 5l11 7-11 7z"/>',
-  install: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>', share: '<path d="M12 15V4m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>'
+  install: '<path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>', share: '<path d="M12 15V4m0 0l-4 4m4-4l4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/>',
+  help: '<circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.2a2.8 2.8 0 0 1 5.2 1.3c0 1.8-2.6 2.1-2.6 3.7"/><circle cx="12" cy="17.3" r=".7" fill="currentColor"/>'
 };
 const ui = (k, s = 26) => `<svg class="ui" width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true">${UI[k]}</svg>`;
 const CROWN = '<svg class="cr" viewBox="0 0 48 36" aria-hidden="true"><path d="M5 31L2 9l12 9L24 3l10 15 12-9-3 22z"/><circle cx="24" cy="23" r="3.4"/></svg>';

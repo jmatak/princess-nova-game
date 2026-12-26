@@ -40,8 +40,9 @@
   <div class="pic"><img src="nova.jpg" alt="Princess Nova i njezine moći"></div>
   <canvas id="tfx" aria-hidden="true"></canvas>
   <div class="menu">
-    <div class="bar3"><span class="coins"></span><h1>Ukradeno nebo</h1><button id="bSet" class="round" aria-label="Postavke"></button></div>
+    <div class="bar3"><span class="coins"></span><h1>Ukradeno nebo</h1><div class="acts"><button id="bHelp" class="round" aria-label="Kako se igra?"></button><button id="bSet" class="round" aria-label="Postavke"></button></div></div>
     <button id="bPlay" class="btn main"><b>Započni priču</b><small></small></button>
+    <button id="tipBar" class="tipbar" hidden></button>
     <div class="tiles">
       <button id="bChap" class="tile"></button><button id="bSky" class="tile"></button><button id="bNight" class="tile"></button>
       <button id="bCape" class="tile"></button><button id="bDiary" class="tile"></button><button id="bAch" class="tile"></button>
@@ -61,6 +62,7 @@
   <div id="combo"><b></b><span>niz</span><i></i></div>
   <div id="toast" role="status"></div>
   <div id="say"><div class="who"></div><p></p></div>
+  <div id="moveHint" aria-hidden="true"><span class="drag"><i></i></span><div><b>Povuci prstom bilo gdje</b><small>Nova sama napada sjene</small></div></div>
   <button id="bTele" class="pow" aria-label="Teleportacija"></button>
   <button id="bBoom" class="pow" aria-label="Nova Explosion"></button>
 </div>
@@ -70,14 +72,14 @@
   <div id="bgs"><div></div><div></div></div><div id="shade"></div><canvas id="fx" aria-hidden="true"></canvas>
   <div class="slot L"></div><div class="slot R"></div><div id="white"></div>
   <div id="sTop"><h2></h2><p></p></div><button id="bSkip" class="btn small">Preskoči</button>
-  <div id="talk"><div id="card"></div><div id="opts"></div><div id="box" aria-live="polite"><b></b><p></p><i class="more" aria-hidden="true"></i></div></div>
+  <div id="talk"><div id="card"></div><div id="opts"></div><div id="box" aria-live="polite"><b></b><p></p><span class="more-wrap" aria-hidden="true"><span class="hint-more">Dodirni za dalje</span><i class="more"></i></span></div></div>
   <div id="tcard"><p></p><h2></h2><span></span></div>
 </section>
 
-<section id="level" class="scr veil"><h2 class="big">Nova razina!</h2><p>Odaberi moć</p><div id="cards"></div><button id="bRoll" class="btn small quiet"></button></section>
+<section id="level" class="scr veil"><h2 class="big">Nova razina!</h2><p>Dodirni jednu kartu koja ti se sviđa</p><div id="cards"></div><button id="bRoll" class="btn small quiet"></button></section>
 <section id="chest" class="scr veil"><div class="rays" aria-hidden="true"></div><h2 class="big">Škrinja!</h2><button id="bChest" aria-label="Otvori škrinju"></button><div id="loot"></div><button id="bLoot" class="btn main">Dodirni za otvaranje</button></section>
-<section id="pause" class="scr veil"><h2 class="big">Pauza</h2><div id="build"></div><button id="bRes" class="btn main">Nastavi</button><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div><button id="bQuit" class="btn quiet">Izađi u izbornik</button></section>
-<section id="over" class="scr veil"><div class="face"></div><h2 class="big"></h2><p></p><button id="bRetry" class="btn main">Pokušaj ponovno</button><button id="bHome" class="btn quiet">Izbornik</button></section>
+<section id="pause" class="scr veil"><h2 class="big">Pauza</h2><div id="build"></div><button id="bRes" class="btn main">Nastavi</button><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div><button id="bPauseHelp" class="btn small">Kako se igra?</button><button id="bQuit" class="btn quiet">Izađi u izbornik</button></section>
+<section id="over" class="scr veil"><div class="face"></div><h2 class="big"></h2><p></p><button id="bRetry" class="btn main">Pokušaj ponovno</button><button id="bEasy" class="btn small" hidden>Probaj lakšu težinu (Lagana)</button><button id="bHome" class="btn quiet">Izbornik</button></section>
 <section id="info" class="scr sheet"></section>
 <div id="install" class="veil modal" role="dialog" aria-modal="true" aria-labelledby="instTitle" hidden></div>
 <div id="wipe" aria-hidden="true"></div>

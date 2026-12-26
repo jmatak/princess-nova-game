@@ -175,7 +175,7 @@ const BANTER = [
   [{ t: 4, w: 'umbra', s: 'Vrati se na svoju pozornicu.' }, { t: 12, w: 'nova', s: 'Ne idem nikamo.' }, { t: 28, w: 'iskra', s: 'Vidim srce eklipse! Još malo!' }]
 ];
 const BARKS = {
-  low: ['Nova! Srce! Traži crveno srce!', 'Polako! Bježi pa se vrati jača!'],
+  low: ['Pazi! Bježi od sjena i pokupi crveno srce za život!', 'Polako! Bježi pa se vrati jača!'],
   elite: ['Onaj ima krunu. To znači nevolju. I blago!', 'Zlatna sjena! Pobijedi je i dobit ćeš škrinju!'],
   chest: ['Škrinja! Škrinja! ŠKRINJA!'],
   lamp: ['Jedna gori! Šuma već manje šapće.', 'Dvije! Vidim i mačka na grani.', 'Još samo jedna. Na ovoj piše N + L. Tko je L?', 'Sve četiri! Kako lijepo sjaje.'],
