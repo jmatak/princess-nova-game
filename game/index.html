@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+<meta charset="utf-8">
+<title>Princess Nova</title>
+<meta name="claude:search" content="Animated story adventure and action game in Croatian starring Princess Nova. Illustrated scenes with talking characters, choices, a secret diary and three endings lead into battles steered with one thumb or the arrow keys, where star magic fires by itself and collected stars unlock powers. Includes a star map, treasure chests, bosses, capes, an endless night and a daily challenge. Glowing purple night sky look. A survivors-style, bullet-heaven visual novel.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Nunito:wght@600;700;800;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="title" class="scr on">
+  <div class="pic"><img src="nova.jpg" alt="Princess Nova i njezine moći"></div>
+  <canvas id="tfx" aria-hidden="true"></canvas>
+  <div class="menu">
+    <div class="bar3"><span class="coins"></span><h1>Ukradeno nebo</h1><button id="bSet" class="round" aria-label="Postavke"></button></div>
+    <button id="bPlay" class="btn main"><b>Započni priču</b><small></small></button>
+    <div class="tiles">
+      <button id="bChap" class="tile"></button><button id="bSky" class="tile"></button><button id="bNight" class="tile"></button>
+      <button id="bCape" class="tile"></button><button id="bDiary" class="tile"></button><button id="bAch" class="tile"></button>
+    </div>
+  </div>
+</section>
+
+<canvas id="stage" aria-hidden="true"></canvas>
+<div id="hud">
+  <div id="xpb"><i></i></div>
+  <div id="me"><div id="pf"><span id="plv">1</span></div><div id="hpw"><div id="hpb"><i class="lag"></i><i class="now"></i><span></span></div><div id="pows"></div></div></div>
+  <button id="bPause" class="round" aria-label="Pauza"></button>
+  <span id="earn" class="coins"></span>
+  <p id="goal"></p>
+  <div id="bossb"><p></p><div class="b"><i class="lag"></i><i class="now"></i></div></div>
+  <div id="combo"><b></b><span>niz</span><i></i></div>
+  <div id="toast" role="status"></div>
+  <div id="say"><div class="who"></div><p></p></div>
+  <button id="bTele" class="pow" aria-label="Teleportacija"></button>
+  <button id="bBoom" class="pow" aria-label="Nova Explosion"></button>
+</div>
+<div id="bossin"><div class="band"><div class="art"></div><div><p></p><h2></h2></div></div></div>
+
+<section id="scene" class="scr">
+  <div id="bgs"><div></div><div></div></div><div id="shade"></div><canvas id="fx" aria-hidden="true"></canvas>
+  <div class="slot L"></div><div class="slot R"></div><div id="white"></div>
+  <div id="sTop"><h2></h2><p></p></div><button id="bSkip" class="btn small">Preskoči</button>
+  <div id="talk"><div id="card"></div><div id="opts"></div><div id="box" aria-live="polite"><b></b><p></p><i class="more" aria-hidden="true"></i></div></div>
+  <div id="tcard"><p></p><h2></h2><span></span></div>
+</section>
+
+<section id="level" class="scr veil"><h2 class="big">Nova razina!</h2><p>Odaberi moć</p><div id="cards"></div><button id="bRoll" class="btn small quiet"></button></section>
+<section id="chest" class="scr veil"><div class="rays" aria-hidden="true"></div><h2 class="big">Škrinja!</h2><button id="bChest" aria-label="Otvori škrinju"></button><div id="loot"></div><button id="bLoot" class="btn main">Dodirni za otvaranje</button></section>
+<section id="pause" class="scr veil"><h2 class="big">Pauza</h2><div id="build"></div><button id="bRes" class="btn main">Nastavi</button><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div><button id="bQuit" class="btn quiet">Izađi u izbornik</button></section>
+<section id="over" class="scr veil"><div class="face"></div><h2 class="big"></h2><p></p><button id="bRetry" class="btn main">Pokušaj ponovno</button><button id="bHome" class="btn quiet">Izbornik</button></section>
+<section id="info" class="scr sheet"></section>
+<div id="wipe" aria-hidden="true"></div>
+
+<script src="story.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+<script src="audio.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>

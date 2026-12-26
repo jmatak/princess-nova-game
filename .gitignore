@@ -1,0 +1,15 @@
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Generated single-file build
+Princess Nova.html
+
+# Server-specific deployment config
+deploy/
