@@ -193,9 +193,58 @@ $('bDiary').onclick = () => go(() => { const b = bond(); page(`${known() ? 'Liri
 $('bAch').onclick = () => go(() => page('Postignuća', ACHV.map(([id, n, d, m, f]) => { const v = Math.max(0, Math.min(m, f(save) || 0)), ok = save.ach.includes(id); return `<div class="ach ${ok ? 'done' : ''}">${CROWN.replace('class="cr"', `class="cr${ok ? ' got' : ''}"`)}<b>${n}</b><span>${ok ? 'Osvojeno' : '+50 ★'}</span><small>${d}</small>${ok ? '' : `<div class="meter"><i style="width:${v / m * 100}%"></i></div>`}</div>`; }).join('')));
 function cheer() { const L = ACHV.filter(([id, , , m, f]) => !save.ach.includes(id) && (f(save) || 0) >= m); if (!L.length) return; for (const a of L) { save.ach.push(a[0]); save.stars += 50; } store(); if (state === 'menu') menu(); const t = document.createElement('div'); t.className = 'achv'; t.style.cssText = 'position:fixed;z-index:8;pointer-events:none;left:50%;top:14px;transform:translateX(-50%);width:min(360px,92vw);padding:12px 16px;border-radius:18px;background:linear-gradient(#ffe89a,#ffb84a);color:#4a1a04;font-weight:900;text-align:center;box-shadow:0 10px 30px #0009;animation:inn .4s'; t.textContent = `Postignuće: ${L.map(a => a[1]).join(', ')}  (+${L.length * 50} ★)`; document.body.append(t); setTimeout(() => t.remove(), 3400); }
 $('bSet').onclick = () => go(setPage); function setPage() {
-  page('Postavke', `<div class="panel"><b>Težina</b><div class="seg">${['Lagana', 'Normalna', 'Teška'].map((t, i) => `<button data-d="${i}" class="${save.diff === i ? 'sel' : ''}">${t}</button>`).join('')}</div></div><div class="panel"><b>Zvuk</b><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div></div><div class="panel"><b>Nova priča ispočetka</b><p>Krune, zvijezde, plaštevi i krajevi ostaju. Dnevnik i odgovori kreću od nule.</p><button id="bNew" class="btn">Kreni ispočetka</button></div><div class="panel"><b>Upravljanje</b><p>Mobitel: povuci prstom bilo gdje.<br>Računalo: strelice ili WASD, razmaknica za Nova Explosion, Shift za teleportaciju.</p></div>`); labels();
-  $('info').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; store(); setPage(); }); let sure = 0; $('bNew').onclick = () => { if (!sure++) { $('bNew').textContent = 'Sigurno? Dodirni još jednom'; return; } save.points = [fresh()]; save.v = []; save.pages = []; save.at = 0; store(); go(() => chapter(0)); };
+  const inst = installMode() ? `<div class="panel"><b>Aplikacija na uređaju</b><p>Dodaj Princess Novu na početni zaslon za igru preko cijelog zaslona i bez interneta.</p><button id="bInstallSet" class="btn install">${ui('install', 20)}<span>Instaliraj aplikaciju</span></button></div>` : '';
+  page('Postavke', `<div class="panel"><b>Težina</b><div class="seg">${['Lagana', 'Normalna', 'Teška'].map((t, i) => `<button data-d="${i}" class="${save.diff === i ? 'sel' : ''}">${t}</button>`).join('')}</div></div><div class="panel"><b>Zvuk</b><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div></div>${inst}<div class="panel"><b>Nova priča ispočetka</b><p>Krune, zvijezde, plaštevi i krajevi ostaju. Dnevnik i odgovori kreću od nule.</p><button id="bNew" class="btn">Kreni ispočetka</button></div><div class="panel"><b>Upravljanje</b><p>Mobitel: povuci prstom bilo gdje.<br>Računalo: strelice ili WASD, razmaknica za Nova Explosion, Shift za teleportaciju.</p></div>`); labels();
+  $('info').querySelectorAll('[data-d]').forEach(b => b.onclick = () => { save.diff = +b.dataset.d; store(); setPage(); }); let sure = 0; $('bNew').onclick = () => { if (!sure++) { $('bNew').textContent = 'Sigurno? Dodirni još jednom'; return; } save.points = [fresh()]; save.v = []; save.pages = []; save.at = 0; store(); go(() => chapter(0)); }; if ($('bInstallSet')) $('bInstallSet').onclick = doInstall;
 }
+
+// ---------- PWA install & offline service worker ----------
+const canWebApp = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+let installEvt = null, appInstalled = false;
+const isStandalone = () => Boolean(window.matchMedia?.('(display-mode: standalone)').matches || window.matchMedia?.('(display-mode: fullscreen)').matches || navigator.standalone);
+function manualInstallPlatform() {
+  const ua = navigator.userAgent || '';
+  if (/iPad|iPhone|iPod/i.test(ua) || (/Macintosh/i.test(ua) && (navigator.maxTouchPoints || 0) > 1)) return 'ios';
+  if (/Android/i.test(ua)) return 'android';
+  if (/Macintosh/i.test(ua) && /Safari\//i.test(ua) && !/Chrome\/|CriOS|Edg|OPR|Firefox|FxiOS|Chromium|Brave/i.test(ua)) {
+    const m = /Version\/(\d+)/i.exec(ua); if (m && +m[1] >= 17) return 'mac';
+  }
+  return null;
+}
+const installMode = () => !canWebApp || appInstalled || isStandalone() ? null : installEvt ? 'prompt' : manualInstallPlatform();
+function syncInstall() {
+  const m = installMode(), b = $('bInstall');
+  if (b) { b.hidden = !m; if (m && !b.firstChild) b.innerHTML = ui('install', 20) + '<span>Instaliraj aplikaciju</span>'; }
+  const s = $('bInstallSet'); if (s) s.closest('.panel').hidden = !m;
+}
+function closeInstallModal() { const m = $('install'); if (m) { m.hidden = true; m.innerHTML = ''; } }
+function showInstallModal(platform) {
+  const steps = platform === 'ios'
+    ? [`Dodirni gumb <b>Dijeli</b> <span class="ic-s" aria-hidden="true">${ui('share', 18)}</span> u traci preglednika.`, 'Odaberi <b>„Dodaj na početni zaslon“</b> i potvrdi.']
+    : platform === 'mac'
+      ? ['U Safariju odaberi <b>Datoteka → Dodaj u Dock…</b> (ili klikni <b>Dijeli</b>).', 'Potvrdi <b>Dodaj</b> za pokretanje igre izravno s Docka.']
+      : ['Dodirni izbornik preglednika <b>(⋮)</b> u gornjem kutu.', 'Odaberi <b>„Instaliraj aplikaciju“</b> ili <b>„Dodaj na početni zaslon“</b>.'];
+  const m = $('install');
+  m.innerHTML = `<div class="panel"><h2 id="instTitle">Instaliraj Princess Novu</h2><ol class="steps">${steps.map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('')}</ol><p class="note">Otvara se preko cijelog zaslona kao prava aplikacija i radi i bez interneta.</p><button id="bInstClose" class="btn main">Zatvori</button></div>`;
+  m.hidden = false; m.onclick = e => { if (e.target === m) closeInstallModal(); }; $('bInstClose').onclick = closeInstallModal; $('bInstClose').focus();
+}
+async function doInstall() {
+  const evt = installEvt;
+  if (evt) {
+    installEvt = null; syncInstall();
+    try {
+      await evt.prompt(); const c = await evt.userChoice;
+      if (c?.outcome === 'accepted') { appInstalled = true; navigator.storage?.persist?.().catch(() => { }); }
+    } catch (_) { }
+    syncInstall(); return;
+  }
+  const p = manualInstallPlatform(); if (p) showInstallModal(p);
+}
+if ($('bInstall')) $('bInstall').onclick = doInstall;
+addEventListener('beforeinstallprompt', e => { if (typeof e.prompt !== 'function') return; e.preventDefault(); installEvt = e; syncInstall(); });
+addEventListener('appinstalled', () => { appInstalled = true; installEvt = null; navigator.storage?.persist?.().catch(() => { }); closeInstallModal(); syncInstall(); });
+window.matchMedia?.('(display-mode: standalone)').addEventListener?.('change', syncInstall);
+syncInstall();
 
 // ---------- Controls ----------
 cv.addEventListener('pointerdown', e => { wake(); if (state !== 'play' || input.id !== null) return; input.id = e.pointerId; input.ox = e.clientX; input.oy = e.clientY; input.x = input.y = 0; try { cv.setPointerCapture(e.pointerId); } catch (_) { } });
@@ -203,7 +252,7 @@ cv.addEventListener('pointermove', e => { if (e.pointerId !== input.id) return; 
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (e.pointerId === input.id) still(); });
 $('bBoom').addEventListener('pointerdown', e => { e.preventDefault(); boom(); }); $('bTele').addEventListener('pointerdown', e => { e.preventDefault(); teleport(); });
 const MAP = { ArrowLeft: 'l', a: 'l', A: 'l', ArrowRight: 'r', d: 'r', D: 'r', ArrowUp: 'u', w: 'u', W: 'u', ArrowDown: 'd', s: 'd', S: 'd' };
-addEventListener('keydown', e => { wake(); const k = MAP[e.key], ok = e.key === 'Enter' || e.key === ' '; if (k) { input.keys[k] = 1; if (state === 'play') e.preventDefault(); } if (state === 'story' && ok && !scene.asking && !e.repeat) { e.preventDefault(); advance(); } else if (state === 'story' && scene.asking && '12'.includes(e.key)) $('opts').children[+e.key - 1]?.click(); else if (state === 'play') { if (e.key === ' ') { e.preventDefault(); boom(); } if (e.key === 'Shift') teleport(); if (e.key === 'Escape' || e.key === 'p') pause(); } else if (state === 'pause' && e.key === 'Escape') $('bRes').click(); else if (state === 'level' && '1234'.includes(e.key)) $('cards').children[+e.key - 1]?.click(); else if (state === 'chest' && ok && !e.repeat) { e.preventDefault(); $('bLoot').click(); } });
+addEventListener('keydown', e => { wake(); if (e.key === 'Escape' && $('install') && !$('install').hidden) { e.preventDefault(); closeInstallModal(); return; } const k = MAP[e.key], ok = e.key === 'Enter' || e.key === ' '; if (k) { input.keys[k] = 1; if (state === 'play') e.preventDefault(); } if (state === 'story' && ok && !scene.asking && !e.repeat) { e.preventDefault(); advance(); } else if (state === 'story' && scene.asking && '12'.includes(e.key)) $('opts').children[+e.key - 1]?.click(); else if (state === 'play') { if (e.key === ' ') { e.preventDefault(); boom(); } if (e.key === 'Shift') teleport(); if (e.key === 'Escape' || e.key === 'p') pause(); } else if (state === 'pause' && e.key === 'Escape') $('bRes').click(); else if (state === 'level' && '1234'.includes(e.key)) $('cards').children[+e.key - 1]?.click(); else if (state === 'chest' && ok && !e.repeat) { e.preventDefault(); $('bLoot').click(); } });
 addEventListener('keyup', e => { const k = MAP[e.key]; if (k) input.keys[k] = 0; }); addEventListener('blur', () => { input.keys = {}; }); addEventListener('pointerdown', wake, true); addEventListener('contextmenu', e => e.preventDefault()); addEventListener('resize', size);
 $('bBoom').innerHTML = icon('boom', 76); $('bTele').innerHTML = icon('teleport', 54);
 
@@ -215,5 +264,8 @@ let prev = 0; function frame(ms) {
 }
 size(); const boot = d => { load(d); save.points.length = Math.min(5, save.points.length); while (save.crowns.length < 5) save.crowns.push(0); if (save.points.length > 1) save.points.slice(1).forEach((_, i) => save.crowns[i] ||= 1); menu(); };
 window.claude?.hot?.snapshot?.(() => save); if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data); requestAnimationFrame(frame);
-// fetch the art quietly so that scenes appear at once
-addEventListener('load', () => { for (const n of ['bg-akademija.jpg', 'gr-akademija.jpg', ...['smile', 'sad', 'shock', 'sure', 'joy', 'mad', 'blink', 'talk'].map(m => `nova-${m}.webp`), 'umbra-mad.webp', 'umbra-sad.webp', 'umbra-blink.webp', 'umbra-talk.webp', ...['suma', 'grad', 'palaca', 'eklipsa'].flatMap(t => [`bg-${t}.jpg`, `gr-${t}.jpg`]), 'odraz-smile.webp', 'odraz-blink.webp', 'odraz-talk.webp', 'lira-smile.webp', 'lira-joy.webp', 'lira-sad.webp', 'lira-blink.webp', 'lira-talk.webp', 'bg-zora.jpg']) img(n); });
+// fetch the art quietly so that scenes appear at once, and register PWA service worker
+addEventListener('load', () => {
+  if (canWebApp && 'serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => { });
+  for (const n of ['bg-akademija.jpg', 'gr-akademija.jpg', ...['smile', 'sad', 'shock', 'sure', 'joy', 'mad', 'blink', 'talk'].map(m => `nova-${m}.webp`), 'umbra-mad.webp', 'umbra-sad.webp', 'umbra-blink.webp', 'umbra-talk.webp', ...['suma', 'grad', 'palaca', 'eklipsa'].flatMap(t => [`bg-${t}.jpg`, `gr-${t}.jpg`]), 'odraz-smile.webp', 'odraz-blink.webp', 'odraz-talk.webp', 'lira-smile.webp', 'lira-joy.webp', 'lira-sad.webp', 'lira-blink.webp', 'lira-talk.webp', 'bg-zora.jpg']) img(n);
+});

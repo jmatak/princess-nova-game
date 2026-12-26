@@ -5,6 +5,15 @@
 <title>Princess Nova</title>
 <meta name="claude:search" content="Animated story adventure and action game in Croatian starring Princess Nova. Illustrated scenes with talking characters, choices, a secret diary and three endings lead into battles steered with one thumb or the arrow keys, where star magic fires by itself and collected stars unlock powers. Includes a star map, treasure chests, bosses, capes, an endless night and a daily challenge. Glowing purple night sky look. A survivors-style, bullet-heaven visual novel.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#12042e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Princess Nova">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Nunito:wght@600;700;800;900&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -20,6 +29,7 @@
       <button id="bChap" class="tile"></button><button id="bSky" class="tile"></button><button id="bNight" class="tile"></button>
       <button id="bCape" class="tile"></button><button id="bDiary" class="tile"></button><button id="bAch" class="tile"></button>
     </div>
+    <button id="bInstall" class="btn install" hidden></button>
   </div>
 </section>
 
@@ -52,6 +62,7 @@
 <section id="pause" class="scr veil"><h2 class="big">Pauza</h2><div id="build"></div><button id="bRes" class="btn main">Nastavi</button><div class="two"><button class="btn tMus"></button><button class="btn tSfx"></button></div><button id="bQuit" class="btn quiet">Izađi u izbornik</button></section>
 <section id="over" class="scr veil"><div class="face"></div><h2 class="big"></h2><p></p><button id="bRetry" class="btn main">Pokušaj ponovno</button><button id="bHome" class="btn quiet">Izbornik</button></section>
 <section id="info" class="scr sheet"></section>
+<div id="install" class="veil modal" role="dialog" aria-modal="true" aria-labelledby="instTitle" hidden></div>
 <div id="wipe" aria-hidden="true"></div>
 
 <script src="story.js"></script>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="32%" r="74%">
+      <stop offset="0%" stop-color="#7c2ee8"/>
+      <stop offset="52%" stop-color="#2c0d76"/>
+      <stop offset="100%" stop-color="#12042e"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="54%" r="46%">
+      <stop offset="0%" stop-color="#ff7ae8" stop-opacity=".58"/>
+      <stop offset="58%" stop-color="#9e4bff" stop-opacity=".2"/>
+      <stop offset="100%" stop-color="#9e4bff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffd873"/>
+      <stop offset="50%" stop-color="#ff8adf"/>
+      <stop offset="100%" stop-color="#a77bff"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#fff9db"/>
+      <stop offset="46%" stop-color="#ffd86b"/>
+      <stop offset="100%" stop-color="#eb9220"/>
+    </linearGradient>
+    <linearGradient id="gem" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#ffd8ff"/>
+      <stop offset="45%" stop-color="#e746bd"/>
+      <stop offset="100%" stop-color="#7c1fd4"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Starry purple night badge -->
+  <rect x="1.5" y="1.5" width="61" height="61" rx="16" fill="url(#sky)" stroke="url(#rim)" stroke-width="2.2"/>
+  <circle cx="32" cy="34" r="25" fill="url(#aura)"/>
+
+  <!-- Twinkling 4-point stars -->
+  <path d="M13 10.5l1.3 3.3 3.3 1.3-3.3 1.3L13 19.7l-1.3-3.3-3.3-1.3 3.3-1.3z" fill="#fff6cc"/>
+  <path d="M51.5 10.5l1.1 2.8 2.8 1.1-2.8 1.1-1.1 2.8-1.1-2.8-2.8-1.1 2.8-1.1z" fill="#ffb3f0"/>
+  <circle cx="13.5" cy="52" r="1.5" fill="#d9b8ff" opacity=".85"/>
+  <circle cx="51" cy="51.5" r="1.6" fill="#ffd873" opacity=".85"/>
+
+  <!-- Bold glowing crown -->
+  <path d="M13.5 48 L8.5 22 L21 32 L32 14.5 L43 32 L55.5 22 L50.5 48 Q32 52.8 13.5 48 Z"
+        fill="url(#gold)" stroke="#1b0644" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Lower band highlight -->
+  <path d="M16 45.4 Q32 49.6 48 45.4" fill="none" stroke="#fff8dc" stroke-width="2.2" stroke-linecap="round" opacity=".88"/>
+
+  <!-- Tip jewels -->
+  <circle cx="32" cy="12.8" r="3.1" fill="#fff8d6" stroke="#1b0644" stroke-width="1.5"/>
+  <circle cx="8.6" cy="20.6" r="2.6" fill="#ffb8f0" stroke="#1b0644" stroke-width="1.4"/>
+  <circle cx="55.4" cy="20.6" r="2.6" fill="#ffb8f0" stroke="#1b0644" stroke-width="1.4"/>
+
+  <!-- Central cosmic diamond jewel -->
+  <path d="M32 29.2 L37.2 36.4 L32 43.6 L26.8 36.4 Z" fill="url(#gem)" stroke="#1b0644" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M32 31.4 L34.6 35.6 L32 36.8 L29.4 35.6 Z" fill="#fff" opacity=".78"/>
+</svg>
